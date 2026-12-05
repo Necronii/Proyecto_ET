@@ -1,11 +1,11 @@
-/* Fondo de la ventana en blanco grisáceo limpio estilo carcasa PS5 */
+
 .root {
     -fx-background-color: #F4F6F9;
     -fx-padding: 25px;
     -fx-alignment: center;
 }
 
-/* Etiquetas de texto en azul marino oscuro PlayStation */
+
 .label {
     -fx-text-fill: #003087;
     -fx-font-size: 15px;
@@ -13,8 +13,8 @@
     -fx-font-family: "Segoe UI", sans-serif;
 }
 
-/* Campo de texto en blanco puro con borde azul eléctrico PlayStation */
-.text-field {
+
+.text-field, .combo-box {
     -fx-background-color: #FFFFFF;
     -fx-text-fill: #1E293B;
     -fx-font-size: 14px;
@@ -22,15 +22,20 @@
     -fx-border-width: 2px;
     -fx-border-radius: 8px;
     -fx-background-radius: 8px;
-    -fx-padding: 8px 12px;
+    -fx-padding: 6px 12px;
 }
 
-/* Resaltado del campo de texto al hacer clic (Cian luminoso estilo LED PS5) */
-.text-field:focused {
+.text-field:focused, .combo-box:focused {
     -fx-border-color: #00A8FF;
 }
 
-/* Botón principal en azul eléctrico oficial PlayStation */
+.check-box {
+    -fx-text-fill: #003087;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+
 .button {
     -fx-background-color: #0070D1;
     -fx-text-fill: #FFFFFF;
@@ -41,17 +46,15 @@
     -fx-cursor: hand;
 }
 
-/* Efecto al pasar el mouse sobre el botón (Azul brillante PS) */
 .button:hover {
     -fx-background-color: #0082F3;
 }
 
-/* Efecto al presionar el botón (Azul marino profundo) */
 .button:pressed {
     -fx-background-color: #00439C;
 }
 
-/* Tabla con fondo blanco y borde azul PlayStation */
+
 .table-view {
     -fx-background-color: #FFFFFF;
     -fx-border-color: #0070D1;
@@ -59,7 +62,6 @@
     -fx-border-radius: 8px;
 }
 
-/* Encabezado de la tabla en azul marino oscuro PlayStation */
 .table-view .column-header-background {
     -fx-background-color: #003087;
 }

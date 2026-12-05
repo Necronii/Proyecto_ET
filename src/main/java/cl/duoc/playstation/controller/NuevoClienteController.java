@@ -1,8 +1,8 @@
 package cl.duoc.playstation.controller;
 
-import cl.duoc.playstation.Dao.ArtefactoPlay;
-import cl.duoc.playstation.Dao.ArtefactoPlayDAOImpl;
-import cl.duoc.playstation.Dao.PersistenciaException;
+import cl.duoc.playstation.dao.ArtefactoPlay;
+import cl.duoc.playstation.dao.ArtefactoPlayDAOImpl;
+import cl.duoc.playstation.dao.PersistenciaException;
 import cl.duoc.playstation.model.ConsolaPlayStation;
 import cl.duoc.playstation.model.ControlPlayStation;
 import cl.duoc.playstation.model.DispositivoPlayStation;

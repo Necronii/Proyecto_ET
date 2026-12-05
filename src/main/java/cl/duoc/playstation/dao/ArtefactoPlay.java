@@ -1,4 +1,4 @@
-package cl.duoc.playstation.Dao;
+package cl.duoc.playstation.dao;
 
 import cl.duoc.playstation.model.DispositivoPlayStation;
 import java.util.List;

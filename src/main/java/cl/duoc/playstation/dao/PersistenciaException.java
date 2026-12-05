@@ -1,4 +1,4 @@
-package cl.duoc.playstation.Dao;
+package cl.duoc.playstation.dao;
 
 public class PersistenciaException extends Exception {
 

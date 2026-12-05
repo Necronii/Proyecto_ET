@@ -1,4 +1,4 @@
-package cl.duoc.playstation.Dao;
+package cl.duoc.playstation.dao;
 
 import cl.duoc.playstation.conexion.ConexionBD;
 import cl.duoc.playstation.model.ConsolaPlayStation;
