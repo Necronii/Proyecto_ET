@@ -5,13 +5,14 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
-public class App extends Application {
+import java.io.IOException;
 
+public class App extends Application {
     @Override
-    public void start(Stage stage) throws Exception {
-        FXMLLoader loader = new FXMLLoader(App.class.getResource("view/main-view.fxml"));
-        Scene scene = new Scene(loader.load());
-        stage.setTitle("S.H.I.E.L.D. — Bóveda de Artefactos y Armaduras Marvel");
+    public void start(Stage stage) throws IOException {
+        FXMLLoader fxmlLoader = new FXMLLoader(App.class.getResource("/cl/duoc/playstation/view/main-view.fxml"));
+        Scene scene = new Scene(fxmlLoader.load());
+        stage.setTitle("PlayStation Care - Gestión de Dispositivos");
         stage.setScene(scene);
         stage.show();
     }
