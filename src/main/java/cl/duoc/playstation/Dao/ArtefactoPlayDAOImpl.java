@@ -1,4 +1,4 @@
-package cl.duoc.playstation.dao;
+package cl.duoc.playstation.Dao;
 
 import cl.duoc.playstation.conexion.ConexionBD;
 import cl.duoc.playstation.model.ConsolaPlayStation;
@@ -162,4 +162,11 @@ public class ArtefactoPlayDAOImpl implements ArtefactoPlay {
     public void eliminar(int id) throws PersistenciaException {
         String sql = "DELETE FROM dispositivo_playstation WHERE id = ?";
         try (Connection conn = ConexionBD.getConnection();
-             PreparedStatement ps = conn.prepare
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new PersistenciaException("No fue posible eliminar el dispositivo.", e);
+        }
+    }
+}

@@ -1,4 +1,4 @@
-package cl.duoc.playstation.dao;
+package cl.duoc.playstation.Dao;
 
 /**
  * Error de almacenamiento. Su mensaje se muestra en el área de mensajes de la ventana.
