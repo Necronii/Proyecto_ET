@@ -1,7 +1,11 @@
 package cl.duoc.playstation.controller;
 
-import cl.duoc.playstation.model.Cliente;
-import cl.duoc.playstation.repository.ClienteRepository;
+import cl.duoc.playstation.Dao.ArtefactoPlay;
+import cl.duoc.playstation.Dao.ArtefactoPlayDAOImpl;
+import cl.duoc.playstation.Dao.PersistenciaException;
+import cl.duoc.playstation.model.DispositivoPlayStation;
+import javafx.beans.property.SimpleDoubleProperty;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -24,26 +28,33 @@ import java.util.Optional;
 
 public class ListaClienteController {
 
-    @FXML private TableView<Cliente> tablaClientes;
-    @FXML private TableColumn<Cliente, Integer> colId;
-    @FXML private TableColumn<Cliente, String> colNombre;
+    @FXML private TableView<DispositivoPlayStation> tablaClientes;
+    @FXML private TableColumn<DispositivoPlayStation, Integer> colId;
+    @FXML private TableColumn<DispositivoPlayStation, String> colTipo;
+    @FXML private TableColumn<DispositivoPlayStation, String> colModelo;
+    @FXML private TableColumn<DispositivoPlayStation, String> colNombre;
+    @FXML private TableColumn<DispositivoPlayStation, Integer> colAnio;
+    @FXML private TableColumn<DispositivoPlayStation, Double> colCosto;
     @FXML private TextField txtNombreEditar;
     @FXML private Label lblMensaje;
 
-    private final ClienteRepository clienteRepository = new ClienteRepository();
-    private final ObservableList<Cliente> listaObservable = FXCollections.observableArrayList();
+    private final ArtefactoPlay dao = new ArtefactoPlayDAOImpl();
+    private final ObservableList<DispositivoPlayStation> listaObservable = FXCollections.observableArrayList();
 
     @FXML
     public void initialize() {
         colId.setCellValueFactory(new PropertyValueFactory<>("id"));
-        colNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
+        colTipo.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getTipo()));
+        colModelo.setCellValueFactory(new PropertyValueFactory<>("nombreModelo"));
+        colNombre.setCellValueFactory(new PropertyValueFactory<>("cliente"));
+        colAnio.setCellValueFactory(new PropertyValueFactory<>("anioFabricacion"));
+        colCosto.setCellValueFactory(cell -> new SimpleDoubleProperty(cell.getValue().calcularCostoMantenimiento()).asObject());
 
         cargarDatos();
 
-        // Detectar la selección en la TableView y colocar el nombre en el TextField
         tablaClientes.getSelectionModel().selectedItemProperty().addListener((obs, oldSelection, newSelection) -> {
             if (newSelection != null) {
-                txtNombreEditar.setText(newSelection.getNombre());
+                txtNombreEditar.setText(newSelection.getCliente());
             } else {
                 txtNombreEditar.clear();
             }
@@ -51,60 +62,61 @@ public class ListaClienteController {
     }
 
     public void cargarDatos() {
-        listaObservable.setAll(clienteRepository.obtenerTodos());
-        tablaClientes.setItems(listaObservable);
+        try {
+            listaObservable.setAll(dao.obtenerTodos());
+            tablaClientes.setItems(listaObservable);
+        } catch (PersistenciaException e) {
+            mostrarMensaje(e.getMessage(), true);
+        }
     }
 
     @FXML
     private void handleModificar() {
-        Cliente clienteSeleccionado = tablaClientes.getSelectionModel().getSelectedItem();
-        if (clienteSeleccionado == null) {
-            mostrarMensaje("Selecciona un jugador de la tabla para modificar.", true);
+        DispositivoPlayStation seleccionado = tablaClientes.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            mostrarMensaje("Selecciona un dispositivo de la tabla para modificar el cliente.", true);
             return;
         }
 
         try {
-            String nuevoNombre = txtNombreEditar.getText();
-            clienteRepository.actualizar(clienteSeleccionado.getId(), nuevoNombre);
+            seleccionado.setCliente(txtNombreEditar.getText());
+            dao.actualizar(seleccionado);
             cargarDatos();
-            mostrarMensaje("Jugador actualizado con éxito en PlayStation Care.", false);
-        } catch (IllegalArgumentException e) {
+            mostrarMensaje("Cliente del dispositivo actualizado con éxito.", false);
+        } catch (IllegalArgumentException | PersistenciaException e) {
             mostrarMensaje(e.getMessage(), true);
-        } catch (Exception e) {
-            mostrarMensaje("Error al actualizar en la base de datos.", true);
         }
     }
 
     @FXML
     private void handleEliminar() {
-        Cliente clienteSeleccionado = tablaClientes.getSelectionModel().getSelectedItem();
-        if (clienteSeleccionado == null) {
-            mostrarMensaje("Selecciona un jugador de la tabla para eliminar.", true);
+        DispositivoPlayStation seleccionado = tablaClientes.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            mostrarMensaje("Selecciona un dispositivo de la tabla para eliminar.", true);
             return;
         }
 
-        // Confirmación antes de borrar
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle("Confirmar eliminación");
         alert.setHeaderText(null);
-        alert.setContentText("¿Está seguro de eliminar al jugador '" + clienteSeleccionado.getNombre() + "'?");
+        alert.setContentText("¿Está seguro de eliminar el dispositivo '" + seleccionado.getNombreModelo()
+                + "' del cliente '" + seleccionado.getCliente() + "'?");
 
         Optional<ButtonType> result = alert.showAndWait();
         if (result.isPresent() && result.get() == ButtonType.OK) {
             try {
-                clienteRepository.eliminar(clienteSeleccionado.getId());
+                dao.eliminar(seleccionado.getId());
                 cargarDatos();
                 txtNombreEditar.clear();
-                mostrarMensaje("Jugador eliminado con éxito de PlayStation Care.", false);
-            } catch (Exception e) {
-                mostrarMensaje("Error al eliminar en la base de datos.", true);
+                mostrarMensaje("Dispositivo eliminado con éxito de PlayStation Care.", false);
+            } catch (PersistenciaException e) {
+                mostrarMensaje(e.getMessage(), true);
             }
         }
     }
 
     private void mostrarMensaje(String texto, boolean esError) {
         if (lblMensaje != null) {
-            // Azul eléctrico PlayStation (#0070D1) para éxito y Rojo (#DC2626) para error
             lblMensaje.setStyle(esError
                     ? "-fx-text-fill: #DC2626; -fx-font-weight: bold;"
                     : "-fx-text-fill: #0070D1; -fx-font-weight: bold;");
@@ -115,14 +127,14 @@ public class ListaClienteController {
     @FXML
     private void handleAbrirNuevoCliente(ActionEvent event) {
         try {
-            // Ajusta esta ruta al nombre exacto de tu vista de registro (ej: ventana1.fxml)
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/cl/duoc/playstation/view/ventana1.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/cl/duoc/playstation/view/nuevocliente.fxml"));
             Parent root = loader.load();
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             stage.setScene(new Scene(root));
-            stage.setTitle("PlayStation Care - Registrar Nuevo Jugador");
+            stage.setTitle("PlayStation Care - Registrar Dispositivo");
             stage.show();
         } catch (IOException e) {
+            mostrarMensaje("No se pudo abrir la ventana de registro.", true);
             e.printStackTrace();
         }
     }
